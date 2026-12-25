@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Yulgang Farm Tracker — บันทึกการฟาร์มโยกัง</title>
+  <style>
+    :root {
+      --obsidian: #0f172a;
+      --obsidian-soft: #1e293b;
+      --teal: #0284c7;
+      --teal-dark: #0369a1;
+      --teal-soft: #f0f9ff;
+      --teal-border: #bae6fd;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --indigo: #2563eb;
+      --indigo-soft: #eff6ff;
+      --indigo-border: #bfdbfe;
+      --bg: #f0f6fc;
+      --card: #ffffff;
+      --border: #dbeafe;
+      --text: #0f172a;
+      --muted: #64748b;
+      --shadow: 0 10px 26px -12px rgba(2, 132, 199, 0.18), 0 2px 6px -1px rgba(15, 23, 42, 0.05);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(14, 165, 233, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(37, 99, 235, 0.12), transparent 40%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(2, 132, 199, 0.035) 0px,
+          rgba(2, 132, 199, 0.035) 1px,
+          transparent 1px,
+          transparent 14px
+        ),
+        radial-gradient(rgba(2, 132, 199, 0.13) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 22px 22px;
+      background-position: 0 0, 0 0, 0 0, 6px 6px;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Sukhumvit Set", "Noto Sans Thai", "Tahoma", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Animated sky-blue aurora orbs behind content */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.24), transparent 36%),
+        radial-gradient(circle at 82% 20%, rgba(37, 99, 235, 0.18), transparent 38%),
+        radial-gradient(circle at 55% 82%, rgba(14, 165, 233, 0.16), transparent 42%);
+      filter: blur(28px);
+      animation: auroraDrift 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraDrift {
+      0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+      50% { transform: translate3d(2%, 2%, 0) scale(1.05); }
+      100% { transform: translate3d(-1%, 3%, 0) scale(1.02); }
+    }
+
+    body {
+      padding-bottom: 84px;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 40px;
+      }
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 55%, #0284c7 100%);
+      border-bottom: 1px solid rgba(186, 230, 253, 0.35);
+      box-shadow: 0 4px 18px rgba(12, 74, 110, 0.22);
+      overflow: hidden;
+    }
+
+    .app-header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 18% 50%, rgba(125, 211, 252, 0.28), transparent 36%),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.06) 0px,
+          rgba(255, 255, 255, 0.06) 2px,
+          transparent 2px,
+          transparent 12px
+        );
+      opacity: 0.85;
+    }
+
+    /* Sweeping light beam across header */
+    .app-header::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -65%;
+      width: 45%;
+      height: 100%;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(186, 230, 253, 0.28),
+        rgba(255, 255, 255, 0.42),
+        transparent
+      );
+      transform: skewX(-24deg);
+      animation: headerSweep 6.5s ease-in-out infinite;
+    }
+
+    @keyframes headerSweep {
+      0%, 68% { left: -65%; opacity: 0; }
+      78% { opacity: 1; }
+      100% { left: 135%; opacity: 0; }
+    }
+
+    .header-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.35);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 15px;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #bae6fd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav {
+        display: flex;
+      }
+    }
+
+    .nav-tab-btn {
+      border: none;
+      background: transparent;
+      color: #e0f2fe;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .nav-tab-btn.active {
+      background: #ffffff;
+      color: #0369a1;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+    }
+
+    .rate-pill {
+      border: 1px solid rgba(186, 230, 253, 0.7);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-family: inherit;
+      box-shadow: 0 0 0 0 rgba(125, 211, 252, 0.55);
+      animation: pillPulse 3.2s ease-in-out infinite;
+    }
+
+    @keyframes pillPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(125, 211, 252, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(125, 211, 252, 0); }
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 14px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 24px 20px;
+      }
+    }
+
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grids */
+    .card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #7dd3fc;
+      box-shadow: 0 16px 32px -14px rgba(2, 132, 199, 0.28), 0 4px 12px -2px rgba(15, 23, 42, 0.07);
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 110px;
+      height: 110px;
+      pointer-events: none;
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.2), transparent 70%);
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 84px;
+      height: 84px;
+      pointer-events: none;
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.11), transparent 70%);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 20px;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--obsidian);
+    }
+
+    .card-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .grid-2-always {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 900px) {
+      .grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+    }
+
+    /* KPI Card */
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      padding: 14px 16px;
+    }
+
+    .kpi-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--obsidian);
+    }
+
+    @media (min-width: 640px) {
+      .kpi-value {
+        font-size: 23px;
+      }
+    }
+
+    .kpi-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Form Controls */
+    .field-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--obsidian);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+      font-weight: 500;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.15s ease, background 0.15s ease, transform 0.08s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--obsidian), var(--teal) 60%, #38bdf8 100%);
+      background-size: 180% 180%;
+      color: #fff;
+      box-shadow: 0 8px 20px -6px rgba(2, 132, 199, 0.55);
+      transition: background-position 0.35s ease, transform 0.12s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background-position: 100% 50%;
+      box-shadow: 0 10px 24px -6px rgba(2, 132, 199, 0.72);
+    }
+
+    .btn-teal {
+      background: linear-gradient(135deg, var(--teal-dark), var(--teal));
+      color: #fff;
+      box-shadow: 0 6px 16px -6px rgba(2, 132, 199, 0.5);
+    }
+
+    .btn-teal {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .btn-teal:hover {
+      background: var(--teal-dark);
+    }
+
+    .btn-dark {
+      background: var(--obsidian);
+      color: #fff;
+    }
+
+    .btn-soft {
+      background: #f1f5f9;
+      color: var(--obsidian);
+      border: 1px solid var(--border);
+    }
+
+    .btn-rose {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1px solid var(--rose-border);
+    }
+
+    .btn-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 14px;
+    }
+
+    /* Icon button */
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      color: var(--teal-dark);
+      border-color: var(--teal-border);
+      background: var(--teal-soft);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-teal {
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      border: 1px solid var(--teal-border);
+    }
+
+    .badge-emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .badge-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .badge-slate {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid var(--border);
+    }
+
+    .badge-dark {
+      background: var(--obsidian);
+      color: #fff;
+    }
+
+    /* Text helpers */
+    .text-emerald { color: var(--emerald); }
+    .text-rose { color: var(--rose); }
+    .text-indigo { color: var(--indigo); }
+    .text-teal { color: var(--teal-dark); }
+    .text-amber { color: var(--amber); }
+    .text-muted { color: var(--muted); }
+
+    /* Live Preview */
+    .preview-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .preview-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .preview-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .preview-val {
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* Potion segmented buttons */
+    .potion-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .potion-group {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .potion-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      padding: 9px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: center;
+    }
+
+    .potion-btn.active {
+      background: var(--obsidian);
+      color: #fff;
+      border-color: var(--obsidian);
+    }
+
+    /* Canvas */
+    .chart-canvas {
+      width: 100%;
+      height: 240px;
+      display: block;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    /* History Card */
+    .history-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .history-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+    }
+
+    .inline-confirm {
+      background: var(--rose-soft);
+      border: 1px solid var(--rose-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--rose);
+      font-weight: 700;
+    }
+
+    /* Accordion */
+    .accordion-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      border: none;
+      background: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .accordion-trigger:hover {
+      background: #f8fafc;
+    }
+
+    .accordion-body {
+      border-top: 1px solid var(--border);
+      padding: 12px 16px 16px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Bottom Navigation (Mobile) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 64px;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      box-shadow: 0 -4px 18px rgba(2, 132, 199, 0.12);
+    }
+
+    @media (min-width: 768px) {
+      .bottom-nav {
+        display: none;
+      }
+    }
+
+    .bottom-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      font-family: inherit;
+      border-top: 3px solid transparent;
+    }
+
+    .bottom-tab-btn.active {
+      color: var(--teal-dark);
+      border-top-color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    @media (min-width: 768px) {
+      .bottom-nav {
+        display: none;
+      }
+    }
+
+    .bottom-tab-btn {
+      border: none;
+      background: transparent;
+      color: #c9b89b;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      font-family: inherit;
+      border-top: 3px solid transparent;
+    }
+
+    .bottom-tab-btn.active {
+      color: #fcf3d1;
+      border-top-color: #e6c675;
+      background: rgba(201, 154, 46, 0.16);
+    }
+
+    @media (min-width: 768px) {
+      .bottom-nav {
+        display: none;
+      }
+    }
+
+    .bottom-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      font-family: inherit;
+      border-top: 3px solid transparent;
+    }
+
+    .bottom-tab-btn.active {
+      color: var(--teal-dark);
+      border-top-color: var(--teal);
+      background: #f0fdfa;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      z-index: 70;
+      background: var(--obsidian);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+      animation: fadeIn 0.15s ease-out;
+    }
+
+    .char-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 13px;
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-bar .select,
+    .filter-bar .input {
+      width: auto;
+      min-width: 130px;
+      flex: 1 1 130px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .row-stat {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">YG</div>
+        <div style="min-width:0;">
+          <div class="brand-title">Yulgang Farm Tracker</div>
+          <div class="brand-sub">บันทึกฟาร์มโยกัง &bull; คำนวณกำไรสุทธิ</div>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="desktop-nav" aria-label="เมนูหลัก">
+        <button type="button" class="nav-tab-btn active" data-tab="dashboard">ภาพรวม</button>
+        <button type="button" class="nav-tab-btn" data-tab="log">บันทึก</button>
+        <button type="button" class="nav-tab-btn" data-tab="daily">รายวัน</button>
+        <button type="button" class="nav-tab-btn" data-tab="settings">ตั้งค่า</button>
+      </nav>
+
+      <button type="button" class="rate-pill" data-tab="settings">
+        1M = <span id="headerMRate">1.50</span> ฿
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== TAB 1: ภาพรวม (DASHBOARD) ==================== -->
+    <section id="view-dashboard" class="view-panel active">
+      <!-- KPI Summary -->
+      <div class="grid-4">
+        <div class="card kpi-card">
+          <div class="kpi-bar" style="background: var(--emerald);"></div>
+          <div class="kpi-label">กำไรสุทธิรวม</div>
+          <div id="kpiNetProfit" class="kpi-value text-emerald">0.00 ฿</div>
+          <div id="kpiPotCost" class="kpi-meta">หักค่ายา 0.00 ฿</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-bar" style="background: var(--indigo);"></div>
+          <div class="kpi-label">เฉลี่ยสุทธิ</div>
+          <div id="kpiAvgThbHr" class="kpi-value text-indigo">0.00 ฿</div>
+          <div class="kpi-meta">บาท / ชั่วโมง</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-bar" style="background: var(--teal);"></div>
+          <div class="kpi-label">ยอดฟาร์มรวม</div>
+          <div id="kpiTotalM" class="kpi-value">0.0 M</div>
+          <div id="kpiAvgMHr" class="kpi-meta">เฉลี่ย 0.0 M / ชม.</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-bar" style="background: var(--obsidian);"></div>
+          <div class="kpi-label">ชั่วโมงฟาร์มรวม</div>
+          <div id="kpiTotalHours" class="kpi-value">0.0 ชม.</div>
+          <div id="kpiTotalSessions" class="kpi-meta">ทั้งหมด 0 รอบ</div>
+        </div>
+      </div>
+
+      <!-- Editable Current Prices Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">ราคาปัจจุบัน (แก้ไขได้ทันที)</h2>
+            <p class="card-sub">ซิงก์สองทางกับหน้าตั้งค่าและบันทึกลงเครื่องอัตโนมัติ</p>
+          </div>
+          <span class="badge badge-emerald" id="dashSyncBadge">ซิงก์แล้ว</span>
+        </div>
+        <div class="grid-3">
+          <div class="field-box">
+            <label class="label" for="dashRainbowPrice">ยารุ้ง (บาท/ชิ้น &bull; 4 ชม.)</label>
+            <input id="dashRainbowPrice" class="input" type="number" step="0.01" min="0" />
+            <div id="dashRainbowHint" class="hint">เฉลี่ย 0.00 บาท/ชม.</div>
+          </div>
+          <div class="field-box">
+            <label class="label" for="dashFiveColorPrice">ยา 5 สี (บาท/ชิ้น &bull; 2 ชม.)</label>
+            <input id="dashFiveColorPrice" class="input" type="number" step="0.01" min="0" />
+            <div id="dashFiveColorHint" class="hint">เฉลี่ย 0.00 บาท/ชม.</div>
+          </div>
+          <div class="field-box">
+            <label class="label" for="dashMRate">เรทเงิน M (บาท / 1 M)</label>
+            <input id="dashMRate" class="input" type="number" step="0.01" min="0" />
+            <div id="dashMRateHint" class="hint text-teal">100 M = 0.00 บาท</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">เปรียบเทียบกำไรสุทธิรายตัวละคร (บาท)</h2>
+            <p id="dashboardCharSub" class="card-sub">-</p>
+          </div>
+          <button type="button" class="btn btn-dark btn-sm" data-tab="log">+ เพิ่มรอบฟาร์ม</button>
+        </div>
+        <canvas id="charBarCanvas" class="chart-canvas"></canvas>
+      </div>
+
+      <!-- Character Summary Cards -->
+      <div id="charSummaryGrid" class="grid-3"></div>
+    </section>
+
+    <!-- ==================== TAB 2: บันทึก (LOG & ENTRY FORM) ==================== -->
+    <section id="view-log" class="view-panel">
+      <!-- Form Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="formHeading" class="card-title">เพิ่มรอบฟาร์มใหม่</h2>
+            <p class="card-sub">กรอกรายละเอียดแล้วระบบคำนวณข้ามคืนและหักค่ายาให้อัตโนมัติ</p>
+          </div>
+          <button type="button" id="cancelEditBtn" class="btn btn-soft btn-sm hidden">ยกเลิกแก้ไข</button>
+        </div>
+
+        <form id="farmForm" style="display:flex; flex-direction:column; gap:14px;">
+          <input type="hidden" id="editEntryId" value="" />
+
+          <div class="grid-2">
+            <div>
+              <label class="label" for="entryDate">วันที่ฟาร์ม</label>
+              <input id="entryDate" class="input" type="date" required />
+            </div>
+            <div>
+              <label class="label" for="entryChar">ตัวละคร</label>
+              <select id="entryChar" class="select"></select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-box">
+              <div class="label">เวลาเริ่มฟาร์ม (รองรับข้ามคืน)</div>
+              <div class="grid-2-always">
+                <select id="entryStartSelect" class="select" aria-label="เลือกเวลาเริ่ม"></select>
+                <input id="entryStartTime" class="input" type="text" required pattern="^([01]\d|2[0-3]):([0-5]\d)$" placeholder="08:00" aria-label="พิมพ์เวลาเริ่มเอง" />
+              </div>
+              <div class="hint">เลือกทุกๆ 30 นาที หรือพิมพ์เศษนาทีเองเช่น 08:15</div>
+            </div>
+
+            <div class="field-box">
+              <div class="label">เวลาเช็ค</div>
+              <div class="grid-2-always">
+                <select id="entryEndSelect" class="select" aria-label="เลือกเวลาเช็ค"></select>
+                <input id="entryEndTime" class="input" type="text" required pattern="^([01]\d|2[0-3]):([0-5]\d)$" placeholder="12:00" aria-label="พิมพ์เวลาเช็คเอง" />
+              </div>
+              <div class="hint">เช่น เริ่ม 22:00 เช็ค 06:00 ระบบคิดให้ 8.0 ชม.</div>
+            </div>
+          </div>
+
+          <div class="grid-2-always">
+            <div>
+              <label class="label" for="entryStartM">เงินเริ่มต้น (M)</label>
+              <input id="entryStartM" class="input" type="number" step="0.01" min="0" required placeholder="100.00" />
+            </div>
+            <div>
+              <label class="label" for="entryEndM">เงินตอนเช็ค (M)</label>
+              <input id="entryEndM" class="input" type="number" step="0.01" min="0" required placeholder="152.50" />
+            </div>
+          </div>
+
+          <div>
+            <div class="label">ประเภทการกดยา</div>
+            <input type="hidden" id="entryPotion" value="รุ้ง + 5สี" />
+            <div class="potion-group" id="potionButtons">
+              <button type="button" class="potion-btn active" data-potion="รุ้ง + 5สี">รุ้ง + 5สี</button>
+              <button type="button" class="potion-btn" data-potion="รุ้ง">รุ้ง (4 ชม.)</button>
+              <button type="button" class="potion-btn" data-potion="5สี">5สี (2 ชม.)</button>
+              <button type="button" class="potion-btn" data-potion="ไม่กด">ไม่กดยา</button>
+            </div>
+          </div>
+
+          <!-- Live Preview -->
+          <div class="preview-box">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+              <span style="font-size:12px; font-weight:800; color:var(--obsidian);">Live Preview — สรุปยอดก่อนบันทึก</span>
+              <span id="prevHours" class="badge badge-dark">0.0 ชม.</span>
+            </div>
+            <div class="grid-4">
+              <div class="preview-item">
+                <div class="preview-label">ยอดที่ได้</div>
+                <div id="prevM" class="preview-val">0.00 M</div>
+              </div>
+              <div class="preview-item">
+                <div class="preview-label">ค่ายา</div>
+                <div id="prevPot" class="preview-val text-amber">0.00 ฿</div>
+              </div>
+              <div class="preview-item">
+                <div class="preview-label">กำไรสุทธิ</div>
+                <div id="prevNet" class="preview-val text-emerald">0.00 ฿</div>
+              </div>
+              <div class="preview-item">
+                <div class="preview-label">เฉลี่ย/ชม.</div>
+                <div id="prevAvg" class="preview-val text-indigo">0.00 ฿</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px;">
+            <button type="submit" id="submitFormBtn" class="btn btn-primary btn-full">บันทึกรอบฟาร์ม</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- History Section -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">ประวัติการฟาร์ม (<span id="historyCount">0</span>)</h2>
+            <p class="card-sub">กรองตามตัวละคร ค้นหา หรือส่งออกเป็นไฟล์ CSV</p>
+          </div>
+          <button type="button" id="exportCsvBtn" class="btn btn-soft btn-sm">ส่งออก CSV</button>
+        </div>
+
+        <div class="filter-bar" style="margin-bottom:12px;">
+          <select id="historyCharFilter" class="select"></select>
+          <input id="historySearch" class="input" type="text" placeholder="ค้นหาวันที่ / ประเภทยา..." />
+        </div>
+
+        <div id="historyList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: รายวัน (DAILY SUMMARY) ==================== -->
+    <section id="view-daily" class="view-panel">
+      <!-- Hourly Benchmarks -->
+      <div class="grid-4">
+        <div class="card kpi-card">
+          <div class="kpi-bar" style="background: var(--emerald);"></div>
+          <div class="kpi-label">รอบที่ดีที่สุด</div>
+          <div id="benchBestVal" class="kpi-value text-emerald">0.00 ฿</div>
+          <div id="benchBestMeta" class="kpi-meta">-</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-bar" style="background: var(--rose);"></div>
+          <div class="kpi-label">รอบที่น้อยที่สุด</div>
+          <div id="benchWorstVal" class="kpi-value text-rose">0.00 ฿</div>
+          <div id="benchWorstMeta" class="kpi-meta">-</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-bar" style="background: var(--indigo);"></div>
+          <div class="kpi-label">เฉลี่ยถ่วงน้ำหนัก</div>
+          <div id="benchAvgVal" class="kpi-value text-indigo">0.00 ฿</div>
+          <div id="benchAvgM" class="kpi-meta">0.00 M / ชม.</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-bar" style="background: var(--amber);"></div>
+          <div class="kpi-label">ต้นทุนค่ายาเฉลี่ย</div>
+          <div id="benchPotVal" class="kpi-value text-amber">0.00 ฿</div>
+          <div class="kpi-meta">บาท / ชั่วโมง</div>
+        </div>
+      </div>
+
+      <!-- Daily Line Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">แนวโน้มกำไรสุทธิรายวัน (บาท)</h2>
+            <p class="card-sub">กรองดูรวมทั้งหมดหรือแยกรายตัวละคร</p>
+          </div>
+          <select id="dailyCharFilter" class="select" style="width:auto; min-width:150px;"></select>
+        </div>
+        <canvas id="dailyLineCanvas" class="chart-canvas"></canvas>
+      </div>
+
+      <!-- Daily Accordion List -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">สรุปรายวัน (กดเพื่อดูรอบย่อย)</h2>
+            <p class="card-sub">แสดงยอดรวมและเฉลี่ยต่อชั่วโมงในแต่ละวัน</p>
+          </div>
+          <span id="dailyCountBadge" class="badge badge-teal">0 วัน</span>
+        </div>
+        <div id="dailyAccordionList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ตั้งค่า (SETTINGS) ==================== -->
+    <section id="view-settings" class="view-panel">
+      <!-- Character Names -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">ตั้งค่าชื่อตัวละคร (ผูกด้วย charId คงที่)</h2>
+            <p class="card-sub">เปลี่ยนชื่อแล้วข้อมูลเก่า ประวัติ และกราฟจะอัปเดตตามทันทีไม่หาย</p>
+          </div>
+          <button type="button" id="resetCharsBtn" class="btn btn-soft btn-sm">รีเซ็ตชื่อเริ่มต้น</button>
+        </div>
+        <div class="grid-3">
+          <div class="field-box">
+            <label class="label" for="setChar1">ตัวละครที่ 1 (char1)</label>
+            <input id="setChar1" class="input" type="text" maxlength="30" placeholder="เฉี๊ยะโก้ย" />
+          </div>
+          <div class="field-box">
+            <label class="label" for="setChar2">ตัวละครที่ 2 (char2)</label>
+            <input id="setChar2" class="input" type="text" maxlength="30" placeholder="เซล้องอ้อ" />
+          </div>
+          <div class="field-box">
+            <label class="label" for="setChar3">ตัวละครที่ 3 (char3)</label>
+            <input id="setChar3" class="input" type="text" maxlength="30" placeholder="ลี่ลี่ถิง" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button type="button" id="saveCharsBtn" class="btn btn-teal">บันทึกชื่อตัวละคร</button>
+        </div>
+      </div>
+
+      <!-- Potion & Rate Settings -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">ตั้งค่าราคายาและเรทเงิน M</h2>
+            <p class="card-sub">ซิงก์ข้อมูลกับหน้าภาพรวมตลอดเวลา</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field-box">
+            <label class="label" for="setRainbowPrice">ราคายารุ้ง (บาท/ชิ้น &bull; 4 ชม.)</label>
+            <input id="setRainbowPrice" class="input" type="number" step="0.01" min="0" />
+            <div id="setRainbowHint" class="hint">เฉลี่ย 0.00 บาท/ชม.</div>
+          </div>
+          <div class="field-box">
+            <label class="label" for="setFiveColorPrice">ราคายา 5 สี (บาท/ชิ้น &bull; 2 ชม.)</label>
+            <input id="setFiveColorPrice" class="input" type="number" step="0.01" min="0" />
+            <div id="setFiveColorHint" class="hint">เฉลี่ย 0.00 บาท/ชม.</div>
+          </div>
+          <div class="field-box">
+            <label class="label" for="setMRate">เรทเงิน M (บาท / 1 M)</label>
+            <input id="setMRate" class="input" type="number" step="0.01" min="0" />
+            <div id="setMRateHint" class="hint text-teal">100 M = 0.00 บาท</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button type="button" id="saveSettingsBtn" class="btn btn-dark">บันทึกราคายาและเรท M</button>
+        </div>
+      </div>
+
+      <!-- Backup / Restore -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">สำรองข้อมูลและจัดการระบบ</h2>
+            <p class="card-sub">ส่งออก/นำเข้าไฟล์ JSON หรือรีเซ็ตข้อมูลในเครื่อง</p>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button type="button" id="exportJsonBtn" class="btn btn-soft">ส่งออกไฟล์ JSON (Backup)</button>
+          <label class="btn btn-teal" style="cursor:pointer;">
+            นำเข้าไฟล์ JSON (Restore)
+            <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" />
+          </label>
+          <button type="button" id="restoreSampleBtn" class="btn btn-amber">โหลดข้อมูลตัวอย่าง</button>
+          <button type="button" id="clearAllBtn" class="btn btn-rose">ล้างข้อมูลทั้งหมด</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="เมนูล่าง">
+    <button type="button" class="bottom-tab-btn active" data-tab="dashboard">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h8V3H3zM13 21h8v-6h-8zM13 3v8h8V3zM3 21h8v-4H3z"/></svg>
+      ภาพรวม
+    </button>
+    <button type="button" class="bottom-tab-btn" data-tab="log">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      บันทึก
+    </button>
+    <button type="button" class="bottom-tab-btn" data-tab="daily">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      รายวัน
+    </button>
+    <button type="button" class="bottom-tab-btn" data-tab="settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.68.26 1.18.88 1.25 1.62H21a2 2 0 1 1 0 4h-.09c-.74.07-1.36.57-1.51 1.38z"/></svg>
+      ตั้งค่า
+    </button>
+  </nav>
+
+  <!-- Rename Character Modal -->
+  <div id="renameModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle">
+    <div class="modal-box">
+      <h3 id="renameModalTitle" style="margin:0 0 6px; font-size:16px; color:var(--obsidian);">แก้ไขชื่อตัวละคร</h3>
+      <p style="margin:0 0 12px; font-size:12px; color:var(--muted);">เปลี่ยนชื่อแล้วข้อมูลเก่าและกราฟจะอัปเดตตามทันที</p>
+      <input id="renameInput" class="input" type="text" maxlength="30" placeholder="กรอกชื่อตัวละครใหม่" />
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button type="button" id="renameCancelBtn" class="btn btn-soft btn-sm">ยกเลิก</button>
+        <button type="button" id="renameSaveBtn" class="btn btn-teal btn-sm">บันทึกชื่อ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Non-blocking alternative to confirm()) -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box">
+      <h3 id="confirmModalTitle" style="margin:0 0 6px; font-size:16px; color:var(--obsidian);">ยืนยันการดำเนินการ</h3>
+      <p id="confirmModalText" style="margin:0 0 16px; font-size:13px; color:#334155;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" id="confirmCancelBtn" class="btn btn-soft btn-sm">ยกเลิก</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-rose btn-sm">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        chars: 'yulgang_characters_v1',
+        settings: 'yulgang_settings_v1',
+        entries: 'yulgang_entries_v1'
+      };
+
+      const DEFAULT_CHARS = [
+        { id: 'char1', name: 'เฉี๊ยะโก้ย' },
+        { id: 'char2', name: 'เซล้องอ้อ' },
+        { id: 'char3', name: 'ลี่ลี่ถิง' }
+      ];
+
+      const DEFAULT_SETTINGS = {
+        rainbowPrice: 25.0,
+        fiveColorPrice: 15.0,
+        mRate: 1.5
+      };
+
+      function getTodayStr() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function getYesterdayStr() {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function getSampleEntries() {
+        const today = getTodayStr();
+        const yesterday = getYesterdayStr();
+        return [
+          { id: 'sample-1', date: today, charId: 'char1', startTime: '08:00', endTime: '12:00', startM: 100, endM: 162, potion: 'รุ้ง + 5สี' },
+          { id: 'sample-2', date: today, charId: 'char2', startTime: '08:00', endTime: '12:00', startM: 60, endM: 112, potion: 'รุ้ง' },
+          { id: 'sample-3', date: today, charId: 'char3', startTime: '08:30', endTime: '12:30', startM: 80, endM: 128, potion: '5สี' },
+          { id: 'sample-4', date: yesterday, charId: 'char1', startTime: '22:00', endTime: '06:00', startM: 40, endM: 165, potion: 'รุ้ง + 5สี' },
+          { id: 'sample-5', date: yesterday, charId: 'char2', startTime: '18:00', endTime: '22:00', startM: 20, endM: 68, potion: '5สี' }
+        ];
+      }
+
+      const state = {
+        characters: DEFAULT_CHARS.map(c => ({ ...c })),
+        settings: { ...DEFAULT_SETTINGS },
+        entries: [],
+        activeTab: 'dashboard',
+        expandedDates: new Set([getTodayStr()]),
+        confirmDeleteId: null,
+        editingCharId: null,
+        confirmCallback: null
+      };
+
+      function fmt(num, digits) {
+        const d = typeof digits === 'number' ? digits : 2;
+        return Number(num || 0).toLocaleString('th-TH', { minimumFractionDigits: d, maximumFractionDigits: d });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function resolveCharId(entry) {
+        if (entry && entry.charId && state.characters.some(c => c.id === entry.charId)) {
+          return entry.charId;
+        }
+        if (entry && entry.character) {
+          const byCurrent = state.characters.find(c => c.name === entry.character);
+          if (byCurrent) return byCurrent.id;
+          const byDefault = DEFAULT_CHARS.find(c => c.name === entry.character);
+          if (byDefault) return byDefault.id;
+        }
+        return state.characters[0].id;
+      }
+
+      function getCharName(charId) {
+        const c = state.characters.find(x => x.id === charId);
+        return c ? c.name : state.characters[0].name;
+      }
+
+      function saveChars() {
+        localStorage.setItem(STORAGE_KEYS.chars, JSON.stringify(state.characters));
+      }
+
+      function saveSettings() {
+        localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+      }
+
+      function saveEntries() {
+        localStorage.setItem(STORAGE_KEYS.entries, JSON.stringify(state.entries));
+      }
+
+      function loadState() {
+        try {
+          const rawChars = localStorage.getItem(STORAGE_KEYS.chars);
+          if (rawChars) {
+            const parsed = JSON.parse(rawChars);
+            if (Array.isArray(parsed) && parsed.length === 3) {
+              state.characters = DEFAULT_CHARS.map((def, i) => ({
+                id: def.id,
+                name: (parsed[i] && String(parsed[i].name || '').trim()) || def.name
+              }));
+            }
+          }
+        } catch (e) {
+          state.characters = DEFAULT_CHARS.map(c => ({ ...c }));
+        }
+
+        try {
+          const rawSettings = localStorage.getItem(STORAGE_KEYS.settings);
+          if (rawSettings) {
+            const p = JSON.parse(rawSettings);
+            state.settings = {
+              rainbowPrice: Math.max(0, Number(p.rainbowPrice) || 0),
+              fiveColorPrice: Math.max(0, Number(p.fiveColorPrice) || 0),
+              mRate: Math.max(0, Number(p.mRate) || 0)
+            };
+          }
+        } catch (e) {
+          state.settings = { ...DEFAULT_SETTINGS };
+        }
+
+        try {
+          const rawEntries = localStorage.getItem(STORAGE_KEYS.entries);
+          if (rawEntries !== null) {
+            const parsed = JSON.parse(rawEntries);
+            if (Array.isArray(parsed)) {
+              state.entries = parsed.map(item => ({
+                id: item.id || ('e-' + Math.random().toString(36).slice(2, 9)),
+                date: item.date || getTodayStr(),
+                charId: resolveCharId(item),
+                startTime: item.startTime || '08:00',
+                endTime: item.endTime || '12:00',
+                startM: Number(item.startM) || 0,
+                endM: Number(item.endM) || 0,
+                potion: item.potion || 'รุ้ง + 5สี'
+              }));
+            }
+          } else {
+            state.entries = getSampleEntries();
+            saveEntries();
+          }
+        } catch (e) {
+          state.entries = getSampleEntries();
+        }
+      }
+
+      function parseMinutes(t) {
+        if (!t || !/^([01]\d|2[0-3]):([0-5]\d)$/.test(String(t).trim())) return null;
+        const parts = String(t).trim().split(':').map(Number);
+        return parts[0] * 60 + parts[1];
+      }
+
+      function calcHours(startTime, endTime) {
+        const s = parseMinutes(startTime);
+        const e = parseMinutes(endTime);
+        if (s === null || e === null) return 0;
+        let diff = (e - s + 1440) % 1440;
+        if (diff === 0) return 0;
+        return diff / 60;
+      }
+
+      function calcEntry(entry) {
+        const hours = calcHours(entry.startTime, entry.endTime);
+        const farmedM = Math.max(0, (Number(entry.endM) || 0) - (Number(entry.startM) || 0));
+        const grossThb = farmedM * (Number(state.settings.mRate) || 0);
+        const rPerHr = (Number(state.settings.rainbowPrice) || 0) / 4;
+        const fPerHr = (Number(state.settings.fiveColorPrice) || 0) / 2;
+
+        let potCost = 0;
+        if (entry.potion === 'รุ้ง + 5สี') potCost = (rPerHr + fPerHr) * hours;
+        else if (entry.potion === 'รุ้ง') potCost = rPerHr * hours;
+        else if (entry.potion === '5สี') potCost = fPerHr * hours;
+
+        const netThb = grossThb - potCost;
+        const avgThbHr = hours > 0 ? netThb / hours : 0;
+        const avgMHr = hours > 0 ? farmedM / hours : 0;
+        const potHr = hours > 0 ? potCost / hours : 0;
+
+        return { hours, farmedM, grossThb, potCost, potHr, netThb, avgThbHr, avgMHr };
+      }
+
+      function populateTimeSelects() {
+        const opts = [];
+        for (let h = 0; h < 24; h++) {
+          for (let m = 0; m < 60; m += 30) {
+            const val = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+            opts.push(`<option value="${val}">${val}</option>`);
+          }
+        }
+        const startSel = document.getElementById('entryStartSelect');
+        const endSel = document.getElementById('entryEndSelect');
+        startSel.innerHTML = opts.join('');
+        endSel.innerHTML = opts.join('');
+        startSel.value = '08:00';
+        endSel.value = '12:00';
+      }
+
+      function renderCharDropdowns() {
+        const entryChar = document.getElementById('entryChar');
+        const histFilter = document.getElementById('historyCharFilter');
+        const dailyFilter = document.getElementById('dailyCharFilter');
+
+        const curEntry = entryChar.value || state.characters[0].id;
+        const curHist = histFilter.value || 'ALL';
+        const curDaily = dailyFilter.value || 'ALL';
+
+        entryChar.innerHTML = state.characters.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        histFilter.innerHTML = `<option value="ALL">ทุกตัวละคร</option>` + state.characters.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        dailyFilter.innerHTML = `<option value="ALL">รวมทุกตัวละคร</option>` + state.characters.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+
+        entryChar.value = state.characters.some(c => c.id === curEntry) ? curEntry : state.characters[0].id;
+        histFilter.value = (curHist === 'ALL' || state.characters.some(c => c.id === curHist)) ? curHist : 'ALL';
+        dailyFilter.value = (curDaily === 'ALL' || state.characters.some(c => c.id === curDaily)) ? curDaily : 'ALL';
+
+        document.getElementById('setChar1').value = state.characters[0].name;
+        document.getElementById('setChar2').value = state.characters[1].name;
+        document.getElementById('setChar3').value = state.characters[2].name;
+        document.getElementById('dashboardCharSub').textContent = state.characters.map(c => c.name).join(' • ');
+      }
+
+      function syncPriceInputsToUI() {
+        document.getElementById('headerMRate').textContent = fmt(state.settings.mRate, 2);
+        document.getElementById('dashRainbowPrice').value = state.settings.rainbowPrice;
+        document.getElementById('dashFiveColorPrice').value = state.settings.fiveColorPrice;
+        document.getElementById('dashMRate').value = state.settings.mRate;
+        document.getElementById('setRainbowPrice').value = state.settings.rainbowPrice;
+        document.getElementById('setFiveColorPrice').value = state.settings.fiveColorPrice;
+        document.getElementById('setMRate').value = state.settings.mRate;
+        updatePriceHints();
+      }
+
+      function updatePriceHints() {
+        const rHint = `เฉลี่ย ${fmt(state.settings.rainbowPrice / 4, 2)} บาท/ชม.`;
+        const fHint = `เฉลี่ย ${fmt(state.settings.fiveColorPrice / 2, 2)} บาท/ชม.`;
+        const mHint = `100 M = ${fmt(state.settings.mRate * 100, 2)} บาท`;
+        document.getElementById('headerMRate').textContent = fmt(state.settings.mRate, 2);
+        document.getElementById('dashRainbowHint').textContent = rHint;
+        document.getElementById('dashFiveColorHint').textContent = fHint;
+        document.getElementById('dashMRateHint').textContent = mHint;
+        document.getElementById('setRainbowHint').textContent = rHint;
+        document.getElementById('setFiveColorHint').textContent = fHint;
+        document.getElementById('setMRateHint').textContent = mHint;
+      }
+
+      function setPotionValue(val) {
+        document.getElementById('entryPotion').value = val;
+        document.querySelectorAll('#potionButtons .potion-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.potion === val);
+        });
+        updatePreview();
+      }
+
+      function resetForm() {
+        document.getElementById('editEntryId').value = '';
+        document.getElementById('entryDate').value = getTodayStr();
+        document.getElementById('entryStartSelect').value = '08:00';
+        document.getElementById('entryStartTime').value = '08:00';
+        document.getElementById('entryEndSelect').value = '12:00';
+        document.getElementById('entryEndTime').value = '12:00';
+        document.getElementById('entryStartM').value = '';
+        document.getElementById('entryEndM').value = '';
+        document.getElementById('formHeading').textContent = 'เพิ่มรอบฟาร์มใหม่';
+        document.getElementById('submitFormBtn').textContent = 'บันทึกรอบฟาร์ม';
+        document.getElementById('cancelEditBtn').classList.add('hidden');
+        setPotionValue('รุ้ง + 5สี');
+      }
+
+      function updatePreview() {
+        const draft = {
+          startTime: document.getElementById('entryStartTime').value,
+          endTime: document.getElementById('entryEndTime').value,
+          startM: parseFloat(document.getElementById('entryStartM').value) || 0,
+          endM: parseFloat(document.getElementById('entryEndM').value) || 0,
+          potion: document.getElementById('entryPotion').value
+        };
+        const c = calcEntry(draft);
+        document.getElementById('prevHours').textContent = `${fmt(c.hours, 1)} ชม.`;
+        document.getElementById('prevM').textContent = `${fmt(c.farmedM, 2)} M`;
+        document.getElementById('prevPot').textContent = `${fmt(c.potCost, 2)} ฿`;
+        const prevNet = document.getElementById('prevNet');
+        prevNet.textContent = `${fmt(c.netThb, 2)} ฿`;
+        prevNet.className = `preview-val ${c.netThb >= 0 ? 'text-emerald' : 'text-rose'}`;
+        document.getElementById('prevAvg').textContent = `${fmt(c.avgThbHr, 2)} ฿`;
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        ['dashboard', 'log', 'daily', 'settings'].forEach(t => {
+          document.getElementById(`view-${t}`).classList.toggle('active', t === tab);
+        });
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          if (btn.classList.contains('nav-tab-btn') || btn.classList.contains('bottom-tab-btn')) {
+            btn.classList.toggle('active', btn.dataset.tab === tab);
+          }
+        });
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function drawBarChart(canvas, labels, values) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(280, rect.width || 600);
+        const h = rect.height || 240;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const pad = { top: 26, right: 16, bottom: 38, left: 48 };
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+        const maxVal = Math.max(10, ...values.map(v => Math.abs(v)));
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = pad.top + (plotH * i) / 4;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(w - pad.right, y);
+          ctx.stroke();
+        }
+
+        const slotW = plotW / Math.max(1, labels.length);
+        const barW = Math.min(72, slotW * 0.52);
+
+        labels.forEach((label, i) => {
+          const val = values[i] || 0;
+          const barH = (Math.abs(val) / maxVal) * plotH * 0.9;
+          const x = pad.left + i * slotW + (slotW - barW) / 2;
+          const y = pad.top + plotH - barH;
+
+          const grad = ctx.createLinearGradient(0, y, 0, pad.top + plotH);
+          if (val >= 0) {
+            grad.addColorStop(0, '#38bdf8');
+            grad.addColorStop(1, '#0284c7');
+          } else {
+            grad.addColorStop(0, '#fb7185');
+            grad.addColorStop(1, '#e11d48');
+          }
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, y, barW, Math.max(3, barH));
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${fmt(val, 0)} ฿`, x + barW / 2, Math.max(14, y - 6));
+
+          ctx.fillStyle = '#334155';
+          ctx.font = '600 12px sans-serif';
+          ctx.fillText(label.length > 12 ? label.slice(0, 12) + '…' : label, x + barW / 2, h - 12);
+        });
+      }
+
+      function drawLineChart(canvas, labels, values) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(280, rect.width || 600);
+        const h = rect.height || 240;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        if (!labels.length) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('ยังไม่มีข้อมูลรายวัน', w / 2, h / 2);
+          return;
+        }
+
+        const pad = { top: 24, right: 24, bottom: 38, left: 50 };
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+        const maxVal = Math.max(10, ...values);
+        const minVal = Math.min(0, ...values);
+        const span = Math.max(1, maxVal - minVal);
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = pad.top + (plotH * i) / 4;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(w - pad.right, y);
+          ctx.stroke();
+        }
+
+        const pts = values.map((v, i) => ({
+          x: labels.length === 1 ? pad.left + plotW / 2 : pad.left + (i / (labels.length - 1)) * plotW,
+          y: pad.top + plotH - ((v - minVal) / span) * plotH,
+          v
+        }));
+
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.stroke();
+
+        pts.forEach((p, i) => {
+          ctx.fillStyle = p.v >= 0 ? '#0284c7' : '#e11d48';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${fmt(p.v, 0)}฿`, p.x, Math.max(12, p.y - 10));
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '500 11px sans-serif';
+          ctx.fillText(labels[i].slice(5), p.x, h - 12);
+        });
+      }
+
+      function renderDashboard() {
+        let totalHours = 0, totalM = 0, totalPot = 0, totalNet = 0;
+        const byChar = {};
+        state.characters.forEach(c => {
+          byChar[c.id] = { count: 0, hours: 0, m: 0, pot: 0, net: 0 };
+        });
+
+        state.entries.forEach(e => {
+          const cid = resolveCharId(e);
+          const c = calcEntry(e);
+          totalHours += c.hours;
+          totalM += c.farmedM;
+          totalPot += c.potCost;
+          totalNet += c.netThb;
+          if (!byChar[cid]) byChar[cid] = { count: 0, hours: 0, m: 0, pot: 0, net: 0 };
+          byChar[cid].count += 1;
+          byChar[cid].hours += c.hours;
+          byChar[cid].m += c.farmedM;
+          byChar[cid].pot += c.potCost;
+          byChar[cid].net += c.netThb;
+        });
+
+        const netEl = document.getElementById('kpiNetProfit');
+        netEl.textContent = `${fmt(totalNet, 2)} ฿`;
+        netEl.className = `kpi-value ${totalNet >= 0 ? 'text-emerald' : 'text-rose'}`;
+        document.getElementById('kpiPotCost').textContent = `หักค่ายา ${fmt(totalPot, 2)} ฿`;
+        document.getElementById('kpiAvgThbHr').textContent = `${fmt(totalHours ? totalNet / totalHours : 0, 2)} ฿`;
+        document.getElementById('kpiTotalM').textContent = `${fmt(totalM, 1)} M`;
+        document.getElementById('kpiAvgMHr').textContent = `เฉลี่ย ${fmt(totalHours ? totalM / totalHours : 0, 1)} M / ชม.`;
+        document.getElementById('kpiTotalHours').textContent = `${fmt(totalHours, 1)} ชม.`;
+        document.getElementById('kpiTotalSessions').textContent = `ทั้งหมด ${state.entries.length} รอบ`;
+
+        drawBarChart(
+          document.getElementById('charBarCanvas'),
+          state.characters.map(c => c.name),
+          state.characters.map(c => byChar[c.id].net)
+        );
+
+        document.getElementById('charSummaryGrid').innerHTML = state.characters.map(ch => {
+          const s = byChar[ch.id];
+          const avgHr = s.hours ? s.net / s.hours : 0;
+          return `
+            <div class="card" style="padding:16px;">
+              <div class="char-row" style="margin-bottom:10px;">
+                <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                  <strong style="font-size:14px; color:var(--obsidian); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(ch.name)}</strong>
+                  <button type="button" class="icon-btn" data-rename-char="${ch.id}" title="แก้ไขชื่อตัวละคร" aria-label="แก้ไขชื่อ ${escapeHtml(ch.name)}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  </button>
+                </div>
+                <strong class="${s.net >= 0 ? 'text-emerald' : 'text-rose'}" style="font-size:14px; white-space:nowrap;">${fmt(s.net, 2)} ฿</strong>
+              </div>
+              <div class="grid-2-always" style="font-size:12px; color:#334155; padding-top:10px; border-top:1px solid var(--border);">
+                <div><span class="text-muted">รอบฟาร์ม:</span> <strong>${s.count}</strong></div>
+                <div><span class="text-muted">รวมเวลา:</span> <strong>${fmt(s.hours, 1)} ชม.</strong></div>
+                <div><span class="text-muted">ยอดฟาร์ม:</span> <strong>${fmt(s.m, 1)} M</strong></div>
+                <div><span class="text-muted">ค่ายา:</span> <strong class="text-amber">${fmt(s.pot, 2)} ฿</strong></div>
+                <div style="grid-column:span 2; margin-top:2px;">
+                  <span class="text-muted">เฉลี่ยสุทธิ:</span> <strong class="text-indigo">${fmt(avgHr, 2)} บาท/ชม.</strong>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderHistory() {
+        const filterChar = document.getElementById('historyCharFilter').value;
+        const q = document.getElementById('historySearch').value.trim().toLowerCase();
+
+        const filtered = state.entries.filter(e => {
+          const cid = resolveCharId(e);
+          const cname = getCharName(cid);
+          if (filterChar !== 'ALL' && cid !== filterChar) return false;
+          if (q && !(e.date + ' ' + cname + ' ' + e.potion + ' ' + e.startTime + ' ' + e.endTime).toLowerCase().includes(q)) return false;
+          return true;
+        }).sort((a, b) => (b.date + b.startTime).localeCompare(a.date + a.startTime));
+
+        document.getElementById('historyCount').textContent = filtered.length;
+        const list = document.getElementById('historyList');
+
+        if (!filtered.length) {
+          list.innerHTML = `<div class="empty-box">ยังไม่มีรายการบันทึกที่ตรงกับเงื่อนไข</div>`;
+          return;
+        }
+
+        list.innerHTML = filtered.map(item => {
+          const cid = resolveCharId(item);
+          const c = calcEntry(item);
+          const isConfirming = state.confirmDeleteId === item.id;
+          return `
+            <div class="history-card">
+              <div class="history-card-top">
+                <div style="display:flex; flex-direction:column; gap:5px;">
+                  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                    <span class="badge badge-slate">${escapeHtml(item.date)}</span>
+                    <span class="badge badge-teal">${escapeHtml(getCharName(cid))}</span>
+                    <span class="badge badge-amber">${escapeHtml(item.potion)}</span>
+                  </div>
+                  <div style="font-size:12px; color:#334155;">
+                    เวลา <strong>${escapeHtml(item.startTime)} - ${escapeHtml(item.endTime)}</strong> (${fmt(c.hours, 1)} ชม.) &bull;
+                    เงิน ${fmt(item.startM, 1)} → ${fmt(item.endM, 1)} M (<strong>+${fmt(c.farmedM, 2)} M</strong>)
+                  </div>
+                  <div style="font-size:11px; color:var(--muted);">
+                    มูลค่า ${fmt(c.grossThb, 2)} ฿ &bull; ค่ายา ${fmt(c.potCost, 2)} ฿ &bull; เฉลี่ย ${fmt(c.avgThbHr, 2)} ฿/ชม.
+                  </div>
+                </div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:6px;">
+                  <div style="text-align:right;">
+                    <div class="${c.netThb >= 0 ? 'text-emerald' : 'text-rose'}" style="font-size:15px; font-weight:800;">
+                      ${c.netThb >= 0 ? '+' : ''}${fmt(c.netThb, 2)} ฿
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-soft btn-sm" data-edit-id="${item.id}">แก้ไข</button>
+                    <button type="button" class="btn btn-rose btn-sm" data-ask-del="${item.id}">ลบ</button>
+                  </div>
+                </div>
+              </div>
+
+              ${isConfirming ? `
+                <div class="inline-confirm">
+                  <span>ต้องการลบรอบฟาร์มนี้ใช่ไหม?</span>
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-soft btn-sm" data-cancel-del="1">ยกเลิก</button>
+                    <button type="button" class="btn btn-rose btn-sm" data-confirm-del="${item.id}">ยืนยันลบ</button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderDaily() {
+        const filterChar = document.getElementById('dailyCharFilter').value;
+        const rows = state.entries.filter(e => filterChar === 'ALL' || resolveCharId(e) === filterChar);
+
+        const metrics = rows.map(e => ({ entry: e, cid: resolveCharId(e), calc: calcEntry(e) })).filter(x => x.calc.hours > 0);
+        const totalHours = metrics.reduce((s, x) => s + x.calc.hours, 0);
+        const totalNet = metrics.reduce((s, x) => s + x.calc.netThb, 0);
+        const totalM = metrics.reduce((s, x) => s + x.calc.farmedM, 0);
+        const totalPot = metrics.reduce((s, x) => s + x.calc.potCost, 0);
+
+        if (metrics.length) {
+          const sorted = [...metrics].sort((a, b) => b.calc.avgThbHr - a.calc.avgThbHr);
+          const best = sorted[0];
+          const worst = sorted[sorted.length - 1];
+          document.getElementById('benchBestVal').textContent = `${fmt(best.calc.avgThbHr, 2)} ฿`;
+          document.getElementById('benchBestMeta').textContent = `${getCharName(best.cid)} • ${best.entry.date}`;
+          document.getElementById('benchWorstVal').textContent = `${fmt(worst.calc.avgThbHr, 2)} ฿`;
+          document.getElementById('benchWorstMeta').textContent = `${getCharName(worst.cid)} • ${worst.entry.date}`;
+          document.getElementById('benchAvgVal').textContent = `${fmt(totalNet / totalHours, 2)} ฿`;
+          document.getElementById('benchAvgM').textContent = `${fmt(totalM / totalHours, 2)} M / ชม.`;
+          document.getElementById('benchPotVal').textContent = `${fmt(totalPot / totalHours, 2)} ฿`;
+        } else {
+          document.getElementById('benchBestVal').textContent = '0.00 ฿';
+          document.getElementById('benchBestMeta').textContent = '-';
+          document.getElementById('benchWorstVal').textContent = '0.00 ฿';
+          document.getElementById('benchWorstMeta').textContent = '-';
+          document.getElementById('benchAvgVal').textContent = '0.00 ฿';
+          document.getElementById('benchAvgM').textContent = '0.00 M / ชม.';
+          document.getElementById('benchPotVal').textContent = '0.00 ฿';
+        }
+
+        const dayMap = new Map();
+        rows.forEach(e => {
+          const c = calcEntry(e);
+          const key = e.date || getTodayStr();
+          if (!dayMap.has(key)) {
+            dayMap.set(key, { date: key, hours: 0, m: 0, pot: 0, net: 0, items: [] });
+          }
+          const d = dayMap.get(key);
+          d.hours += c.hours;
+          d.m += c.farmedM;
+          d.pot += c.potCost;
+          d.net += c.netThb;
+          d.items.push({ entry: e, calc: c, cid: resolveCharId(e) });
+        });
+
+        const days = Array.from(dayMap.values()).sort((a, b) => b.date.localeCompare(a.date));
+        document.getElementById('dailyCountBadge').textContent = `${days.length} วัน`;
+
+        const chrono = [...days].reverse();
+        drawLineChart(
+          document.getElementById('dailyLineCanvas'),
+          chrono.map(d => d.date),
+          chrono.map(d => d.net)
+        );
+
+        const acc = document.getElementById('dailyAccordionList');
+        if (!days.length) {
+          acc.innerHTML = `<div class="empty-box">ยังไม่มีข้อมูลสรุปรายวัน</div>`;
+          return;
+        }
+
+        acc.innerHTML = days.map(d => {
+          const isOpen = state.expandedDates.has(d.date);
+          const avgHr = d.hours ? d.net / d.hours : 0;
+          return `
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" data-toggle-date="${d.date}">
+                <div>
+                  <div style="font-size:14px; font-weight:800; color:var(--obsidian);">
+                    ${escapeHtml(d.date)}
+                    <span style="font-size:12px; font-weight:600; color:var(--muted);">(${d.items.length} รอบ &bull; ${fmt(d.hours, 1)} ชม.)</span>
+                  </div>
+                  <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+                    ได้ ${fmt(d.m, 1)} M &bull; ค่ายา ${fmt(d.pot, 2)} ฿ &bull; เฉลี่ย ${fmt(avgHr, 2)} ฿/ชม.
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <strong class="${d.net >= 0 ? 'text-emerald' : 'text-rose'}" style="font-size:14px;">${d.net >= 0 ? '+' : ''}${fmt(d.net, 2)} ฿</strong>
+                  <span style="font-size:12px; color:var(--muted);">${isOpen ? '▲' : '▼'}</span>
+                </div>
+              </button>
+              ${isOpen ? `
+                <div class="accordion-body">
+                  ${d.items.map(x => `
+                    <div class="row-stat">
+                      <div>
+                        <strong>${escapeHtml(getCharName(x.cid))}</strong>
+                        <span class="text-muted"> &bull; ${escapeHtml(x.entry.startTime)}-${escapeHtml(x.entry.endTime)} (${fmt(x.calc.hours, 1)} ชม.) &bull; ${escapeHtml(x.entry.potion)}</span>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:10px;">
+                        <span class="text-muted">+${fmt(x.calc.farmedM, 1)} M</span>
+                        <strong class="${x.calc.netThb >= 0 ? 'text-emerald' : 'text-rose'}">${fmt(x.calc.netThb, 2)} ฿</strong>
+                        <span class="text-indigo" style="font-weight:700;">${fmt(x.calc.avgThbHr, 2)} ฿/ชม.</span>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderDashboard();
+        renderHistory();
+        renderDaily();
+        updatePreview();
+      }
+
+      function openConfirm(text, callback) {
+        state.confirmCallback = callback;
+        document.getElementById('confirmModalText').textContent = text;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      function closeConfirm() {
+        state.confirmCallback = null;
+        document.getElementById('confirmModal').classList.remove('open');
+      }
+
+      function openRenameModal(charId) {
+        state.editingCharId = charId;
+        const input = document.getElementById('renameInput');
+        input.value = getCharName(charId);
+        document.getElementById('renameModal').classList.add('open');
+        setTimeout(() => { input.focus(); input.select(); }, 50);
+      }
+
+      function closeRenameModal() {
+        state.editingCharId = null;
+        document.getElementById('renameModal').classList.remove('open');
+      }
+
+      function bindEvents() {
+        document.addEventListener('click', (e) => {
+          const tabEl = e.target.closest('[data-tab]');
+          if (tabEl) {
+            switchTab(tabEl.dataset.tab);
+            return;
+          }
+
+          const renameEl = e.target.closest('[data-rename-char]');
+          if (renameEl) {
+            openRenameModal(renameEl.dataset.renameChar);
+            return;
+          }
+
+          const potionEl = e.target.closest('[data-potion]');
+          if (potionEl) {
+            setPotionValue(potionEl.dataset.potion);
+            return;
+          }
+
+          const editEl = e.target.closest('[data-edit-id]');
+          if (editEl) {
+            const item = state.entries.find(x => x.id === editEl.dataset.editId);
+            if (!item) return;
+            document.getElementById('editEntryId').value = item.id;
+            document.getElementById('entryDate').value = item.date;
+            document.getElementById('entryChar').value = resolveCharId(item);
+            document.getElementById('entryStartTime').value = item.startTime;
+            document.getElementById('entryEndTime').value = item.endTime;
+            if (document.querySelector(`#entryStartSelect option[value="${item.startTime}"]`)) {
+              document.getElementById('entryStartSelect').value = item.startTime;
+            }
+            if (document.querySelector(`#entryEndSelect option[value="${item.endTime}"]`)) {
+              document.getElementById('entryEndSelect').value = item.endTime;
+            }
+            document.getElementById('entryStartM').value = item.startM;
+            document.getElementById('entryEndM').value = item.endM;
+            setPotionValue(item.potion);
+            document.getElementById('formHeading').textContent = 'แก้ไขรอบฟาร์ม';
+            document.getElementById('submitFormBtn').textContent = 'อัปเดตข้อมูลรอบฟาร์ม';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            switchTab('log');
+            return;
+          }
+
+          const askDelEl = e.target.closest('[data-ask-del]');
+          if (askDelEl) {
+            state.confirmDeleteId = askDelEl.dataset.askDel;
+            renderHistory();
+            return;
+          }
+
+          if (e.target.closest('[data-cancel-del]')) {
+            state.confirmDeleteId = null;
+            renderHistory();
+            return;
+          }
+
+          const confDelEl = e.target.closest('[data-confirm-del]');
+          if (confDelEl) {
+            const id = confDelEl.dataset.confirmDel;
+            state.entries = state.entries.filter(x => x.id !== id);
+            state.confirmDeleteId = null;
+            saveEntries();
+            renderAll();
+            showToast('ลบรายการเรียบร้อยแล้ว');
+            return;
+          }
+
+          const toggleDateEl = e.target.closest('[data-toggle-date]');
+          if (toggleDateEl) {
+            const d = toggleDateEl.dataset.toggleDate;
+            if (state.expandedDates.has(d)) state.expandedDates.delete(d);
+            else state.expandedDates.add(d);
+            renderDaily();
+          }
+        });
+
+        // Two-way price sync
+        function handlePriceChange(source) {
+          const rEl = source === 'dash' ? document.getElementById('dashRainbowPrice') : document.getElementById('setRainbowPrice');
+          const fEl = source === 'dash' ? document.getElementById('dashFiveColorPrice') : document.getElementById('setFiveColorPrice');
+          const mEl = source === 'dash' ? document.getElementById('dashMRate') : document.getElementById('setMRate');
+
+          state.settings.rainbowPrice = Math.max(0, parseFloat(rEl.value) || 0);
+          state.settings.fiveColorPrice = Math.max(0, parseFloat(fEl.value) || 0);
+          state.settings.mRate = Math.max(0, parseFloat(mEl.value) || 0);
+          saveSettings();
+          syncPriceInputsToUI();
+          renderAll();
+        }
+
+        ['dashRainbowPrice', 'dashFiveColorPrice', 'dashMRate'].forEach(id => {
+          document.getElementById(id).addEventListener('input', () => handlePriceChange('dash'));
+        });
+        ['setRainbowPrice', 'setFiveColorPrice', 'setMRate'].forEach(id => {
+          document.getElementById(id).addEventListener('input', () => handlePriceChange('set'));
+        });
+        document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+          handlePriceChange('set');
+          showToast('บันทึกราคายาและเรท M แล้ว');
+        });
+
+        // Time select sync
+        document.getElementById('entryStartSelect').addEventListener('change', (e) => {
+          document.getElementById('entryStartTime').value = e.target.value;
+          updatePreview();
+        });
+        document.getElementById('entryEndSelect').addEventListener('change', (e) => {
+          document.getElementById('entryEndTime').value = e.target.value;
+          updatePreview();
+        });
+
+        ['entryStartTime', 'entryEndTime', 'entryStartM', 'entryEndM'].forEach(id => {
+          document.getElementById(id).addEventListener('input', updatePreview);
+        });
+
+        document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+        document.getElementById('farmForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('editEntryId').value;
+          const startTime = document.getElementById('entryStartTime').value.trim();
+          const endTime = document.getElementById('entryEndTime').value.trim();
+          if (parseMinutes(startTime) === null || parseMinutes(endTime) === null) {
+            showToast('กรุณากรอกเวลาในรูปแบบ HH:MM เช่น 08:30');
+            return;
+          }
+          const payload = {
+            id: editId || ('e-' + Date.now()),
+            date: document.getElementById('entryDate').value || getTodayStr(),
+            charId: document.getElementById('entryChar').value,
+            startTime,
+            endTime,
+            startM: parseFloat(document.getElementById('entryStartM').value) || 0,
+            endM: parseFloat(document.getElementById('entryEndM').value) || 0,
+            potion: document.getElementById('entryPotion').value
+          };
+          if (editId) {
+            const idx = state.entries.findIndex(x => x.id === editId);
+            if (idx !== -1) state.entries[idx] = payload;
+            showToast('อัปเดตรอบฟาร์มเรียบร้อยแล้ว');
+          } else {
+            state.entries.unshift(payload);
+            state.expandedDates.add(payload.date);
+            showToast('บันทึกรอบฟาร์มใหม่เรียบร้อยแล้ว');
+          }
+          saveEntries();
+          resetForm();
+          renderAll();
+        });
+
+        document.getElementById('historyCharFilter').addEventListener('change', renderHistory);
+        document.getElementById('historySearch').addEventListener('input', renderHistory);
+        document.getElementById('dailyCharFilter').addEventListener('change', renderDaily);
+
+        // Character name settings
+        document.getElementById('saveCharsBtn').addEventListener('click', () => {
+          state.characters = [
+            { id: 'char1', name: document.getElementById('setChar1').value.trim() || DEFAULT_CHARS[0].name },
+            { id: 'char2', name: document.getElementById('setChar2').value.trim() || DEFAULT_CHARS[1].name },
+            { id: 'char3', name: document.getElementById('setChar3').value.trim() || DEFAULT_CHARS[2].name }
+          ];
+          saveChars();
+          renderCharDropdowns();
+          renderAll();
+          showToast('บันทึกชื่อตัวละครเรียบร้อยแล้ว');
+        });
+
+        document.getElementById('resetCharsBtn').addEventListener('click', () => {
+          state.characters = DEFAULT_CHARS.map(c => ({ ...c }));
+          saveChars();
+          renderCharDropdowns();
+          renderAll();
+          showToast('รีเซ็ตชื่อตัวละครเป็นค่าเริ่มต้นแล้ว');
+        });
+
+        // Rename modal
+        document.getElementById('renameCancelBtn').addEventListener('click', closeRenameModal);
+        document.getElementById('renameSaveBtn').addEventListener('click', () => {
+          const val = document.getElementById('renameInput').value.trim();
+          if (!val) {
+            showToast('กรุณากรอกชื่อตัวละคร');
+            return;
+          }
+          const ch = state.characters.find(c => c.id === state.editingCharId);
+          if (ch) ch.name = val;
+          saveChars();
+          renderCharDropdowns();
+          renderAll();
+          closeRenameModal();
+          showToast('เปลี่ยนชื่อตัวละครเรียบร้อยแล้ว');
+        });
+
+        // Confirm modal
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          const cb = state.confirmCallback;
+          closeConfirm();
+          if (typeof cb === 'function') cb();
+        });
+
+        // Export CSV
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+          const header = ['วันที่', 'ตัวละคร', 'เริ่ม', 'เช็ค', 'ชั่วโมง', 'M เริ่ม', 'M เช็ค', 'ได้ (M)', 'กดยา', 'ค่ายา (บาท)', 'กำไรสุทธิ (บาท)', 'เฉลี่ย (บาท/ชม.)'];
+          const rows = state.entries.map(e => {
+            const c = calcEntry(e);
+            return [
+              e.date,
+              `"${getCharName(resolveCharId(e)).replace(/"/g, '""')}"`,
+              e.startTime,
+              e.endTime,
+              c.hours.toFixed(2),
+              e.startM,
+              e.endM,
+              c.farmedM.toFixed(2),
+              `"${e.potion}"`,
+              c.potCost.toFixed(2),
+              c.netThb.toFixed(2),
+              c.avgThbHr.toFixed(2)
+            ].join(',');
+          });
+          const blob = new Blob(['\uFEFF' + [header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `yulgang_farm_${getTodayStr()}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('ส่งออกไฟล์ CSV สำเร็จ');
+        });
+
+        // Export JSON Backup
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          const payload = {
+            characters: state.characters,
+            settings: state.settings,
+            entries: state.entries
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `yulgang_backup_${getTodayStr()}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('สำรองข้อมูล JSON สำเร็จ');
+        });
+
+        // Import JSON Restore
+        document.getElementById('importJsonInput').addEventListener('change', (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(String(reader.result || '{}'));
+              if (Array.isArray(data.characters) && data.characters.length === 3) {
+                state.characters = DEFAULT_CHARS.map((def, i) => ({
+                  id: def.id,
+                  name: (data.characters[i] && String(data.characters[i].name || '').trim()) || def.name
+                }));
+                saveChars();
+              }
+              if (data.settings) {
+                state.settings = {
+                  rainbowPrice: Math.max(0, Number(data.settings.rainbowPrice) || 0),
+                  fiveColorPrice: Math.max(0, Number(data.settings.fiveColorPrice) || 0),
+                  mRate: Math.max(0, Number(data.settings.mRate) || 0)
+                };
+                saveSettings();
+              }
+              if (Array.isArray(data.entries)) {
+                state.entries = data.entries.map(item => ({
+                  id: item.id || ('e-' + Math.random().toString(36).slice(2, 9)),
+                  date: item.date || getTodayStr(),
+                  charId: resolveCharId(item),
+                  startTime: item.startTime || '08:00',
+                  endTime: item.endTime || '12:00',
+                  startM: Number(item.startM) || 0,
+                  endM: Number(item.endM) || 0,
+                  potion: item.potion || 'รุ้ง + 5สี'
+                }));
+                saveEntries();
+              }
+              renderCharDropdowns();
+              syncPriceInputsToUI();
+              renderAll();
+              showToast('นำเข้าข้อมูลสำเร็จ');
+            } catch (err) {
+              showToast('ไฟล์ JSON ไม่ถูกต้อง');
+            }
+            ev.target.value = '';
+          };
+          reader.readAsText(file);
+        });
+
+        // Restore sample / Clear all
+        document.getElementById('restoreSampleBtn').addEventListener('click', () => {
+          openConfirm('ต้องการโหลดข้อมูลตัวอย่างแทนที่ประวัติปัจจุบันใช่ไหม?', () => {
+            state.entries = getSampleEntries();
+            saveEntries();
+            renderAll();
+            showToast('โหลดข้อมูลตัวอย่างเรียบร้อยแล้ว');
+          });
+        });
+
+        document.getElementById('clearAllBtn').addEventListener('click', () => {
+          openConfirm('ต้องการล้างประวัติการฟาร์มทั้งหมดใช่ไหม? (ไม่สามารถย้อนกลับได้)', () => {
+            state.entries = [];
+            saveEntries();
+            renderAll();
+            showToast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว');
+          });
+        });
+
+        window.addEventListener('resize', () => {
+          if (state.activeTab === 'dashboard') renderDashboard();
+          if (state.activeTab === 'daily') renderDaily();
+        });
+      }
+
+      // Initialize
+      loadState();
+      populateTimeSelects();
+      renderCharDropdowns();
+      syncPriceInputsToUI();
+      resetForm();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
